@@ -6,6 +6,8 @@ interface ArticleSchemaProps {
   datePublished?: string;
   dateModified?: string;
   authorName?: string;
+  /** "BlogPosting" for blog posts (default), "Article" for case studies and other editorial pages. */
+  articleType?: "BlogPosting" | "Article";
 }
 
 export default function ArticleSchema({
@@ -16,10 +18,11 @@ export default function ArticleSchema({
   datePublished,
   dateModified,
   authorName = "ETS Smart Team",
+  articleType = "BlogPosting",
 }: ArticleSchemaProps) {
   const schemaData = {
     "@context": "https://schema.org",
-    "@type": "BlogPosting",
+    "@type": articleType,
     "headline": title,
     "description": description,
     "url": url,

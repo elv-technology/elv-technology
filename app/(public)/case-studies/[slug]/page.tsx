@@ -1,10 +1,12 @@
 import CaseStudySlugPage from "@/components/case-studies/case-study-slug-page";
+import ArticleSchema from "@/components/seo/ArticleSchema";
+import BreadcrumbSchema from "@/components/seo/BreadcrumbSchema";
 import { getCollection, getCaseStudyBySlug } from "@/lib/db";
 import { notFound } from "next/navigation";
 import { Metadata } from "next";
 import { sanitizeHtml } from "@/lib/sanitize";
 import type { CaseStudySolution } from "@/lib/types";
-import { caseStudyMetaTitle, metaDescription, pageMetadata } from "@/lib/seo";
+import { SITE_URL, caseStudyMetaTitle, fitDescription, metaDescription, pageMetadata } from "@/lib/seo";
 
 // Cached for an hour like blog posts (the admin refreshes it immediately on every change),
 // instead of querying the database on every visit.
@@ -50,5 +52,27 @@ export default async function CaseStudyPage({ params }: { params: { slug: string
     ? { ...study.solution, html: study.solution.html ? sanitizeHtml(study.solution.html as string) : undefined }
     : study.solution;
 
-  return <CaseStudySlugPage study={{ ...study, solution: solution as CaseStudySolution | null }} allStudies={allStudies} />;
+  const url = `${SITE_URL}/case-studies/${params.slug}`;
+
+  return (
+    <>
+      <ArticleSchema
+        articleType="Article"
+        title={study.project}
+        description={fitDescription(study.overview || `${study.project} - Case study by ETS Smart in Abu Dhabi, UAE.`, 300)}
+        url={url}
+        image={study.image || undefined}
+        datePublished={study.createdAt ? new Date(study.createdAt).toISOString() : undefined}
+        dateModified={study.updatedAt ? new Date(study.updatedAt).toISOString() : undefined}
+      />
+      <BreadcrumbSchema
+        items={[
+          { name: "Home", url: `${SITE_URL}/` },
+          { name: "Case Studies", url: `${SITE_URL}/case-studies` },
+          { name: study.project, url },
+        ]}
+      />
+      <CaseStudySlugPage study={{ ...study, solution: solution as CaseStudySolution | null }} allStudies={allStudies} />
+    </>
+  );
 }
