@@ -28,6 +28,11 @@ const securityHeaders = [
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   images: {
+    // Serve images directly instead of through Vercel's image optimizer. The optimizer was returning
+    // 402 (OPTIMIZED_IMAGE_REQUEST_PAYMENT_REQUIRED) once the account's optimization quota was hit,
+    // which broke every cache-miss image on the live site. Our images already come from CDNs
+    // (UploadThing for uploads, static files for brand assets), so optimization adds little here.
+    unoptimized: true,
     remotePatterns: [
       {
         protocol: 'https',
