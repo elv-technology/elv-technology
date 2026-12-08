@@ -1,8 +1,9 @@
 import CareersHero from '@/components/careers/careers-hero';
 import JobOpeningsList from '@/components/careers/job-openings-list';
 import ApplicationForm from '@/components/careers/application-form';
+import JobPostingSchema from '@/components/seo/JobPostingSchema';
 import { getCollection } from '@/lib/db';
-import { pageMetadata } from '@/lib/seo';
+import { SITE_URL, pageMetadata } from '@/lib/seo';
 
 export const revalidate = 3600;
 
@@ -18,6 +19,20 @@ export default async function CareersPage() {
 
     return (
         <div className="bg-white dark:bg-slate-950 min-h-screen">
+            {jobOpenings.map((job) => (
+                <JobPostingSchema
+                    key={job.id}
+                    title={job.title}
+                    description={job.description}
+                    datePosted={new Date(job.createdAt).toISOString()}
+                    employmentType={job.type}
+                    department={job.department}
+                    location={job.location}
+                    requirements={job.requirements}
+                    identifier={job.id}
+                    url={`${SITE_URL}/careers`}
+                />
+            ))}
             <CareersHero />
             <div className="mx-auto max-w-7xl px-6 lg:px-8 py-16 lg:py-24">
                 <div className="lg:grid lg:grid-cols-12 lg:gap-16">

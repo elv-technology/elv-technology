@@ -3,6 +3,7 @@ import { getBlogBySlug, getCollection } from "@/lib/db";
 import { notFound } from "next/navigation";
 import { Metadata } from "next";
 import ArticleSchema from "@/components/seo/ArticleSchema";
+import BreadcrumbSchema from "@/components/seo/BreadcrumbSchema";
 import { formatContent } from "@/lib/format-content";
 import { sanitizeHtml } from "@/lib/sanitize";
 import type { BlogSummary } from "@/lib/types";
@@ -63,6 +64,13 @@ export default async function BlogPostPage({ params }: { params: { slug: string 
                 image={post.image || undefined}
                 datePublished={post.createdAt ? new Date(post.createdAt).toISOString() : post.date ? new Date(post.date).toISOString() : undefined}
                 authorName={post.author || "ETS Smart Team"}
+            />
+            <BreadcrumbSchema
+                items={[
+                    { name: "Home", url: `${SITE_URL}/` },
+                    { name: "Blog", url: `${SITE_URL}/blog` },
+                    { name: post.title, url },
+                ]}
             />
             <BlogSlugPage post={safePost} />
         </>
